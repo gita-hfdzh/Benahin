@@ -1,6 +1,76 @@
 export const KATEGORI = ["Elektronik", "Furniture", "Lainnya"];
-export const GEDUNG = ["Gedung A", "Gedung B", "Gedung C", "Gedung D", "Gedung E", "Gedung F"];
 export const STATUS = ["Menunggu", "Sedang Diproses", "Selesai"];
+
+export const FAKULTAS_LOKASI = [
+  {
+    id: "fmipa",
+    nama: "Fakultas MIPA",
+    singkatan: "FMIPA",
+    gedung: [
+      {
+        nama: "Gedung E",
+        lantai: [
+          {
+            lantai: 2,
+            label: "Lantai 2",
+            ruangan: [
+              "E.2.1",
+              "E.2.2",
+              "E.2.3",
+              "E.2.4",
+              "E.2.5",
+              "E.2.6",
+              "E.2.7",
+              "E.2.8",
+            ],
+          },
+          {
+            lantai: 3,
+            label: "Lantai 3",
+            ruangan: [
+              "E.3.1",
+              "E.3.2",
+              "E.3.3",
+              "E.3.4",
+              "E.3.5",
+              "E.3.6",
+              "E.3.7",
+              "E.3.8",
+            ],
+          },
+        ],
+      },
+      {
+        nama: "Gedung D",
+        lantai: [
+          {
+            lantai: 3,
+            label: "Lantai 3",
+            ruangan: ["D.3.1", "D.3.2", "Teater"],
+          },
+        ],
+      },
+      {
+        nama: "Gedung A",
+        lantai: [
+          {
+            lantai: 1,
+            label: "Area Laboratorium",
+            ruangan: [
+              "Lab Sistem Informasi dan Database",
+              "Lab GIS",
+              "Lab Sistem Komputer dan Jaringan",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const FAKULTAS = FAKULTAS_LOKASI.map((f) => f.nama);
+export const GEDUNG = FAKULTAS_LOKASI.flatMap((f) => f.gedung.map((g) => g.nama));
+export const LANTAI = [1, 2, 3];
 
 export const DEFAULT_ACCOUNTS = {
   admin: {
@@ -19,13 +89,10 @@ export const DEFAULT_ACCOUNTS = {
   },
 };
 
-export const LANTAI = [1, 2, 3, 4];
-export const RUANG_PER_LANTAI = 8;
-
 export const URGENSI = {
   Rendah: { warna: "#0284c7", latar: "#e0f2fe" },
-  Sedang: { warna: "#990cea", latar: "#ffedd5" },
-  Tinggi: { warna: "#c51515", latar: "#f3e8ff" },
+  Sedang: { warna: "#d97706", latar: "#ffedd5" },
+  Tinggi: { warna: "#dc2626", latar: "#fee2e2" },
 };
 export const URUTAN_URGENSI = ["Tinggi", "Sedang", "Rendah"];
 

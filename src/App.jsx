@@ -1,12 +1,13 @@
-import { useState, useEffect } from 'react'
-import './App.css'
-import Dashboard from './pages/Dashboard'
-import Admin from './pages/Admin'
-import Denah from './pages/Denah'
-import Login from './pages/Login'
-import ReportForm from './components/ReportForm'
-import { useReports } from './context/ReportsContext'
-import { useAuth } from './context/AuthContext'
+import { useState, useEffect } from "react";
+import "./App.css";
+import Dashboard from "./pages/Dashboard";
+import Admin from "./pages/Admin";
+import Denah from "./pages/Denah";
+import Login from "./pages/Login";
+import ReportForm from "./components/ReportForm";
+import NotificationCenter from "./components/NotificationCenter";
+import { useReports } from "./context/ReportsContext";
+import { useAuth } from "./context/AuthContext";
 
 function DashboardIcon() {
   return (
@@ -16,7 +17,7 @@ function DashboardIcon() {
       <rect x="14" y="14" width="7" height="7" />
       <rect x="3" y="14" width="7" height="7" />
     </svg>
-  )
+  );
 }
 
 function ReportIcon() {
@@ -28,7 +29,7 @@ function ReportIcon() {
       <line x1="16" y1="17" x2="8" y2="17" />
       <polyline points="10 9 9 9 8 9" />
     </svg>
-  )
+  );
 }
 
 function AdminIcon() {
@@ -37,7 +38,7 @@ function AdminIcon() {
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
-  )
+  );
 }
 
 function MapIcon() {
@@ -47,7 +48,7 @@ function MapIcon() {
       <line x1="8" y1="2" x2="8" y2="18" />
       <line x1="16" y1="6" x2="16" y2="22" />
     </svg>
-  )
+  );
 }
 
 function LogoutIcon() {
@@ -57,70 +58,86 @@ function LogoutIcon() {
       <polyline points="16 17 21 12 16 7" />
       <line x1="21" y1="12" x2="9" y2="12" />
     </svg>
-  )
+  );
 }
 
 function App() {
-  const { user, logout, isAdmin, isPelapor } = useAuth()
-  const { addReport } = useReports()
+  const { user, logout, isAdmin, isPelapor } = useAuth();
+  const { addReport } = useReports();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    return typeof window !== 'undefined' ? window.innerWidth > 1000 : true
-  })
+    return typeof window !== "undefined" ? window.innerWidth > 1000 : true;
+  });
 
   const [activeTab, setActiveTab] = useState({
-    admin: 'admin',
-    pelapor: 'dashboard',
-  })
+    admin: "admin",
+    pelapor: "dashboard",
+  });
+
+  const [selectedReportId, setSelectedReportId] = useState(null);
 
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth <= 1000) {
-        setIsSidebarOpen(false)
+        setIsSidebarOpen(false);
       } else {
-        setIsSidebarOpen(true)
+        setIsSidebarOpen(true);
       }
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   if (!user) {
-    return <Login />
+    return <Login />;
   }
 
-  const currentRole = user.role || 'pelapor'
-  const halaman = activeTab[currentRole] || (isAdmin ? 'admin' : 'dashboard')
+  const currentRole = user.role || "pelapor";
+  const halaman = activeTab[currentRole] || (isAdmin ? "admin" : "dashboard");
 
   const menu = isAdmin
     ? [
-      { id: 'admin', label: 'Kelola Admin', icon: <AdminIcon /> },
-      { id: 'denah', label: 'Denah', icon: <MapIcon /> },
-    ]
+        { id: "admin", label: "Kelola Admin", icon: <AdminIcon /> },
+        { id: "denah", label: "Denah", icon: <MapIcon /> },
+      ]
     : [
-      { id: 'dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
-      { id: 'laporan', label: 'Form Laporan', icon: <ReportIcon /> },
-    ]
+        { id: "dashboard", label: "Dashboard", icon: <DashboardIcon /> },
+        { id: "laporan", label: "Form Laporan", icon: <ReportIcon /> },
+      ];
 
   const handleNavClick = (menuId) => {
     setActiveTab((prev) => ({
       ...prev,
       [currentRole]: menuId,
-    }))
+    }));
+    setSelectedReportId(null);
     if (window.innerWidth <= 1000) {
-      setIsSidebarOpen(false)
+      setIsSidebarOpen(false);
     }
-  }
+  };
+
+  const handleOpenFromNotif = (reportId) => {
+    const targetPage = isAdmin ? "admin" : "dashboard";
+    setActiveTab((prev) => ({
+      ...prev,
+      [currentRole]: targetPage,
+    }));
+    setSelectedReportId(reportId);
+  };
 
   const handleLogout = () => {
-    logout()
-  }
+    setSelectedReportId(null);
+    logout();
+  };
 
-  const userInitial = user.name ? user.name.charAt(0).toUpperCase() : 'U'
+  const userInitial = user.name ? user.name.charAt(0).toUpperCase() : "U";
 
   return (
-    <div className={`app-layout ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-      {/* Backdrop overlay untuk mobile saat sidebar dibuka */}
+    <div
+      className={`app-layout ${
+        isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+      }`}
+    >
       {isSidebarOpen && (
         <div
           className="sidebar-backdrop"
@@ -129,26 +146,24 @@ function App() {
         />
       )}
 
-      {/* Sidebar Navigasi */}
-      <aside className={`sidebar ${isSidebarOpen ? 'open' : 'closed'}`}>
+      <aside className={`sidebar ${isSidebarOpen ? "open" : "closed"}`}>
         <div className="sidebar-inner">
           <div className="sidebar-content-scroll">
             <div className="sidebar-brand-wrapper">
               <div className="brand">
                 <span className="brand-icon">B</span>
-                <span>Benahin<span className="brand-dot">.</span></span>
+                <span>
+                  Benahin<span className="brand-dot">.</span>
+                </span>
               </div>
             </div>
 
-            {/* Info profil pengguna ringkas di sidebar */}
             <div className={`sidebar-user-pill role-${user.role}`}>
-              <div className="user-avatar-initial">
-                {userInitial}
-              </div>
+              <div className="user-avatar-initial">{userInitial}</div>
               <div className="user-details-mini">
                 <span className="user-name-mini">{user.name}</span>
                 <span className="user-role-badge">
-                  {user.role === 'admin' ? 'Administrator' : 'Pelapor'}
+                  {user.role === "admin" ? "Administrator" : "Pelapor"}
                 </span>
               </div>
             </div>
@@ -160,7 +175,7 @@ function App() {
                 <button
                   key={item.id}
                   type="button"
-                  className={`menu-item ${halaman === item.id ? 'active' : ''}`}
+                  className={`menu-item ${halaman === item.id ? "active" : ""}`}
                   onClick={() => handleNavClick(item.id)}
                 >
                   <span className="menu-icon">{item.icon}</span>
@@ -170,7 +185,6 @@ function App() {
             </nav>
           </div>
 
-          {/* Footer sidebar selalu sticky di bawah sidebar */}
           <div className="sidebar-footer">
             <button
               type="button"
@@ -188,17 +202,17 @@ function App() {
         </div>
       </aside>
 
-      {/* Area Konten Utama */}
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-left">
-            {/* Tombol Hamburger Toggle Sidebar Utama */}
             <button
               type="button"
-              className={`hamburger-toggle-btn ${isSidebarOpen ? 'is-active' : ''}`}
+              className={`hamburger-toggle-btn ${
+                isSidebarOpen ? "is-active" : ""
+              }`}
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
               aria-label="Toggle navigasi sidebar"
-              title={isSidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'}
+              title={isSidebarOpen ? "Tutup sidebar" : "Buka sidebar"}
             >
               <span className="hamburger-bar"></span>
               <span className="hamburger-bar"></span>
@@ -206,12 +220,13 @@ function App() {
             </button>
 
             <span className="topbar-breadcrumb">
-              Benahin / {menu.find((item) => item.id === halaman)?.label || halaman}
+              Benahin /{" "}
+              {menu.find((item) => item.id === halaman)?.label || halaman}
             </span>
           </div>
 
           <div className="topbar-right">
-            {/* Profil nama pengguna sederhana tanpa label peran redundan dan tanpa logout ganda */}
+            <NotificationCenter onOpenReport={handleOpenFromNotif} />
             <div className="topbar-user-badge">
               <span className="badge-user-name">{user.name}</span>
             </div>
@@ -219,18 +234,29 @@ function App() {
         </header>
 
         <main className="page-content">
-          {halaman === 'dashboard' && <Dashboard />}
+          {halaman === "dashboard" && (
+            <Dashboard
+              selectedReportId={selectedReportId}
+              onSelectReport={setSelectedReportId}
+            />
+          )}
 
-          {halaman === 'laporan' && isPelapor && (
+          {halaman === "laporan" && isPelapor && (
             <ReportForm onSubmit={addReport} />
           )}
 
-          {halaman === 'admin' && isAdmin && <Admin />}
-          {halaman === 'denah' && isAdmin && <Denah />}
+          {halaman === "admin" && isAdmin && (
+            <Admin
+              selectedReportId={selectedReportId}
+              onSelectReport={setSelectedReportId}
+            />
+          )}
+
+          {halaman === "denah" && isAdmin && <Denah />}
         </main>
       </div>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

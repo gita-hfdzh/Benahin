@@ -2,15 +2,27 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 480px;
-  margin: 32px auto;
-  padding: 0 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 26px;
   text-align: left;
+  background: #fff;
+  border: 1px solid #e8edf5;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(29, 59, 100, 0.04);
 }
 
 .report-form h2 {
-  margin: 0;
-  text-align: center;
+  margin: 0 0 4px;
+  color: #173b70;
+  font-size: 22px;
+  text-align: left;
+}
+
+.field-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .report-form .field {
@@ -20,7 +32,8 @@
 }
 
 .report-form label {
-  font-size: 14px;
+  color: #334155;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -29,10 +42,19 @@
 .report-form textarea {
   padding: 10px 12px;
   font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid #888;
-  border-radius: 6px;
+  font-size: 14px;
+  color: #1e293b;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.report-form input:focus,
+.report-form select:focus,
+.report-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .report-form textarea {
@@ -42,7 +64,41 @@
 
 .report-form img {
   max-width: 100%;
-  border-radius: 6px;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin-top: 6px;
+}
+
+.urgensi-info {
+  margin-top: -6px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.field-hint {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.form-feedback {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.form-feedback-success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.form-feedback-error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
 }
 
 .report-form button {
@@ -50,17 +106,24 @@
   font: inherit;
   font-weight: 600;
   color: #fff;
-  background: #2563eb;
+  background: #173b70;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
-.report-form button:hover {
-  background: #1d4ed8;
+.report-form button:hover:not(:disabled) {
+  background: #1e4d91;
 }
 
-.report-form .urgensi-info {
-  color: #64748b;
-  font-size: 12px;
+.report-form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .field-grid-2 {
+    grid-template-columns: 1fr;
+  }
 }

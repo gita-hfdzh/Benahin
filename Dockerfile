@@ -6,8 +6,14 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Tahap 2: sajikan hasil build pakai nginx
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
+# Tahap 2: jalankan backend Express + sajikan hasil build React
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=80
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY server ./server
+COPY --from=build /app/dist ./dist
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server/index.js"]
