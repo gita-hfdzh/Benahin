@@ -1,0 +1,119 @@
+.denah-page {
+    width: 100%;
+}
+
+.denah-header {
+    margin-bottom: 24px;
+}
+
+.denah-header h1 {
+    margin: 0 0 8px;
+    color: #173b70;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.denah-header p {
+    margin: 0;
+    color: #758197;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.denah-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+}
+
+.denah-kontrol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.denah-label {
+    color: #758197;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.denah-chip {
+    padding: 6px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.denah-chip:hover {
+    border-color: #cbd8ec;
+}
+
+.denah-chip.active {
+    background: #173b70;
+    border-color: #173b70;
+    color: #fff;
+}
+
+.denah-centang {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    color: #475569;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.denah-judul {
+    margin: 0;
+    color: #173b70;
+    font-size: 18px;
+}
+
+.denah-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    color: #475569;
+    font-size: 12px;
+}
+
+.denah-legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.denah-legenda-kotak {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+}
+
+.denah-catatan {
+    margin: 0;
+    color: #758197;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .denah-header h1 {
+        font-size: 22px;
+    }
+
+    .denah-centang {
+        margin-left: 0;
+    }
+}

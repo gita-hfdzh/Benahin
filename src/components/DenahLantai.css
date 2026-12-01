@@ -1,0 +1,163 @@
+.denah-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.denah-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #f8fafc;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+}
+
+.denah-gedung {
+    fill: #fff;
+    stroke: #173b70;
+    stroke-width: 3;
+}
+
+.denah-koridor {
+    fill: #eef2f8;
+}
+
+.denah-teks-koridor {
+    fill: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 4px;
+}
+
+.denah-ruang {
+    fill: #fff;
+    stroke: #94a3b8;
+    stroke-width: 1.5;
+}
+
+.denah-teks-ruang {
+    fill: #475569;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.denah-titik {
+    cursor: pointer;
+    outline: none;
+}
+
+.denah-lingkaran {
+    stroke: #fff;
+    stroke-width: 3;
+    transition: r 0.15s ease;
+}
+
+.denah-titik:hover .denah-lingkaran,
+.denah-titik:focus .denah-lingkaran {
+    r: 14;
+}
+
+.denah-pulse {
+    opacity: 0.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: denah-pulse 1.6s ease-out infinite;
+}
+
+@keyframes denah-pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+
+    100% {
+        transform: scale(3);
+        opacity: 0;
+    }
+}
+
+.denah-tooltip {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: max-content;
+    max-width: min(270px, 90%);
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #94a3b8;
+    border-radius: 8px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+.denah-tooltip-judul {
+    color: #173b70;
+    font-size: 13px;
+}
+
+.denah-tooltip-urgensi {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.denah-kosong {
+    padding: 20px;
+    color: #758197;
+    font-size: 14px;
+    text-align: center;
+}
+
+.urgensi-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border: 1px solid;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.btn-lihat-denah {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border: 1px solid #173b70;
+    border-radius: 6px;
+    background: #fff;
+    color: #173b70;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.btn-lihat-denah:hover {
+    background: #173b70;
+    color: #fff;
+}
+
+.modal-card.denah-modal-card {
+    max-width: 920px;
+}
+
+.denah-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 22px 22px;
+}
+
+.denah-modal-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #475569;
+    font-size: 13px;
+}

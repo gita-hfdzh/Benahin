@@ -59,3 +59,8 @@
 .report-form button:hover {
   background: #1d4ed8;
 }
+
+.report-form .urgensi-info {
+  color: #64748b;
+  font-size: 12px;
+}
