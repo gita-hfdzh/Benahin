@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useReports } from "../context/ReportsContext";
 import { STATUS } from "../constants";
+import DenahModal from "../components/DenahModal";
+import UrgensiBadge from "../components/UrgensiBadges";
 import "./Admin.css";
 
 const PRESET_ESTIMASI = ["1 Hari", "2-3 Hari", "1 Minggu", "2 Minggu"];
@@ -16,6 +18,7 @@ export default function Admin() {
   const [modalBukti, setModalBukti] = useState(null);
   const [modalCatatan, setModalCatatan] = useState("");
   const [previewImage, setPreviewImage] = useState(null);
+  const [denahReport, setDenahReport] = useState(null);
 
   // Filter laporan
   const filteredReports = reports.filter((r) => {
@@ -203,10 +206,19 @@ export default function Admin() {
                       <div className="location-info">
                         <span>{report.gedung}</span>
                         <small>{report.ruangan}</small>
+                        <button
+                          type="button"
+                          className="btn-lihat-denah"
+                          onClick={() => setDenahReport(report)}
+                        >
+                          Lihat Denah
+                        </button>
                       </div>
                     </td>
                     <td className="desc-cell">
                       <span className="category-pill">{report.kategori}</span>
+                      <span className="category-pill">{report.kategori}</span>
+                      <UrgensiBadge report={report} />
                       <p className="report-desc">{report.deskripsi}</p>
                     </td>
                     <td>
@@ -337,7 +349,7 @@ export default function Admin() {
                   <p className="input-hint">
                     Beri tahu pelapor perkiraan durasi perbaikan fasilitas ini.
                   </p>
-                  
+
                   <div className="preset-buttons">
                     {PRESET_ESTIMASI.map((preset) => (
                       <button
@@ -424,6 +436,15 @@ export default function Admin() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Modal Denah Lokasi Laporan */}
+      {denahReport && (
+        <DenahModal
+          report={denahReport}
+          semuaLaporan={reports}
+          onClose={() => setDenahReport(null)}
+        />
       )}
 
       {/* Modal Zoom Gambar */}
