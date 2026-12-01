@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import Dashboard from './pages/Dashboard'
 import Admin from './pages/Admin'
+import Denah from './pages/Denah'
 import Login from './pages/Login'
 import ReportForm from './components/ReportForm'
 import { useReports } from './context/ReportsContext'
@@ -39,6 +40,16 @@ function AdminIcon() {
   )
 }
 
+function MapIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+      <line x1="8" y1="2" x2="8" y2="18" />
+      <line x1="16" y1="6" x2="16" y2="22" />
+    </svg>
+  )
+}
+
 function LogoutIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -53,18 +64,15 @@ function App() {
   const { user, logout, isAdmin, isPelapor } = useAuth()
   const { addReport } = useReports()
 
-  // State untuk toggle buka-tutup sidebar (hamburger style)
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     return typeof window !== 'undefined' ? window.innerWidth > 1000 : true
   })
 
-  // State navigasi halaman per role
   const [activeTab, setActiveTab] = useState({
     admin: 'admin',
     pelapor: 'dashboard',
   })
 
-  // Listener resize layar
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth <= 1000) {
@@ -77,7 +85,6 @@ function App() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Jika belum login, tampilkan halaman Login
   if (!user) {
     return <Login />
   }
@@ -85,15 +92,15 @@ function App() {
   const currentRole = user.role || 'pelapor'
   const halaman = activeTab[currentRole] || (isAdmin ? 'admin' : 'dashboard')
 
-  // Menu tanpa kata peran yang berulang (Admin hanya kelola admin)
   const menu = isAdmin
     ? [
-        { id: 'admin', label: 'Kelola Admin', icon: <AdminIcon /> },
-      ]
+      { id: 'admin', label: 'Kelola Admin', icon: <AdminIcon /> },
+      { id: 'denah', label: 'Denah', icon: <MapIcon /> },
+    ]
     : [
-        { id: 'dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
-        { id: 'laporan', label: 'Form Laporan', icon: <ReportIcon /> },
-      ]
+      { id: 'dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
+      { id: 'laporan', label: 'Form Laporan', icon: <ReportIcon /> },
+    ]
 
   const handleNavClick = (menuId) => {
     setActiveTab((prev) => ({
@@ -219,6 +226,7 @@ function App() {
           )}
 
           {halaman === 'admin' && isAdmin && <Admin />}
+          {halaman === 'denah' && isAdmin && <Denah />}
         </main>
       </div>
     </div>
