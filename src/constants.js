@@ -18,3 +18,38 @@ export const DEFAULT_ACCOUNTS = {
     email: "pelapor@kampus.ac.id",
   },
 };
+
+export const LANTAI = [1, 2, 3, 4];
+export const RUANG_PER_LANTAI = 8;
+
+export const URGENSI = {
+  Rendah: { warna: "#0284c7", latar: "#e0f2fe" },
+  Sedang: { warna: "#990cea", latar: "#ffedd5" },
+  Tinggi: { warna: "#c51515", latar: "#f3e8ff" },
+};
+export const URUTAN_URGENSI = ["Tinggi", "Sedang", "Rendah"];
+
+export const BATAS_URGENSI = { sedang: 4, tinggi: 16 };
+
+export const BARANG = {
+  Elektronik: [
+    { nama: "AC", terdampak: 30 },
+    { nama: "Proyektor", terdampak: 30 },
+    { nama: "Lampu", terdampak: 10 },
+    { nama: "Kipas Angin", terdampak: 10 },
+    { nama: "Stop Kontak", terdampak: 2 },
+    { nama: "Komputer", terdampak: 1 },
+  ],
+  Furniture: [
+    { nama: "Kursi", terdampak: 1 },
+    { nama: "Meja", terdampak: 2 },
+    { nama: "Lemari", terdampak: 3 },
+    { nama: "Papan Tulis", terdampak: 30 },
+  ],
+  Lainnya: [
+    { nama: "Plafon atau Atap Bocor", terdampak: 30 },
+    { nama: "Pintu", terdampak: 10 },
+    { nama: "Jendela", terdampak: 5 },
+    { nama: "Lainnya", terdampak: 1 },
+  ],
+};
