@@ -217,7 +217,6 @@ export default function Admin() {
                     </td>
                     <td className="desc-cell">
                       <span className="category-pill">{report.kategori}</span>
-                      <span className="category-pill">{report.kategori}</span>
                       <UrgensiBadge report={report} />
                       <p className="report-desc">{report.deskripsi}</p>
                     </td>

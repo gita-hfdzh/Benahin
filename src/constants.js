@@ -24,8 +24,8 @@ export const RUANG_PER_LANTAI = 8;
 
 export const URGENSI = {
   Rendah: { warna: "#0284c7", latar: "#e0f2fe" },
-  Sedang: { warna: "#990cea", latar: "#ffedd5" },
-  Tinggi: { warna: "#c51515", latar: "#f3e8ff" },
+  Sedang: { warna: "#c2410c", latar: "#ffedd5" },
+  Tinggi: { warna: "#c51515", latar: "#fee2e2" },
 };
 export const URUTAN_URGENSI = ["Tinggi", "Sedang", "Rendah"];
 
