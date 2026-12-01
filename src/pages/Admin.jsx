@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useReports } from "../context/ReportsContext";
 import { STATUS } from "../constants";
 import DenahModal from "../components/DenahModal";
 import UrgensiBadge from "../components/UrgensiBadges";
-import ReportDetailModal from "../components/ReportDetailModal";
+import ReportInlineDetails from "../components/ReportInlineDetails";
 import "./Admin.css";
 
 const PRESET_ESTIMASI = ["1 Hari", "2-3 Hari", "1 Minggu", "2 Minggu"];
@@ -22,16 +22,24 @@ export default function Admin({ selectedReportId, onSelectReport }) {
   const [saving, setSaving] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
   const [denahReport, setDenahReport] = useState(null);
-  const [localDetailId, setLocalDetailId] = useState(null);
+  const [expandedId, setExpandedId] = useState(null);
 
-  const activeDetailId = selectedReportId ?? localDetailId;
-  const openDetail = (id) => {
-    if (onSelectReport) onSelectReport(id);
-    else setLocalDetailId(id);
-  };
-  const closeDetail = () => {
-    if (onSelectReport) onSelectReport(null);
-    else setLocalDetailId(null);
+  const activeExpandedId = selectedReportId ?? expandedId;
+
+  useEffect(() => {
+    if (!selectedReportId) return;
+    const el = document.getElementById(`admin-report-${selectedReportId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [selectedReportId]);
+
+  const toggleExpand = (id) => {
+    if (onSelectReport) {
+      onSelectReport(activeExpandedId === id ? null : id);
+    } else {
+      setExpandedId((prev) => (prev === id ? null : id));
+    }
   };
 
   // Filter laporan
@@ -141,7 +149,7 @@ export default function Admin({ selectedReportId, onSelectReport }) {
         <div>
           <h1>Kelola Laporan (Admin)</h1>
           <p>
-            Verifikasi laporan kerusakan fasilitas, kirim pembaruan status real-time, dan wajib unggah foto bukti sesudah perbaikan.
+            Verifikasi laporan kerusakan fasilitas, atur estimasi pengerjaan, dan unggah bukti perbaikan selesai.
           </p>
         </div>
       </header>
@@ -197,7 +205,7 @@ export default function Admin({ selectedReportId, onSelectReport }) {
           <span className="search-icon">🔍</span>
           <input
             type="text"
-            placeholder="Cari pelapor, fakultas, gedung, ruangan, atau deskripsi..."
+            placeholder="Cari pelapor, lokasi gedung, kategori, atau deskripsi..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -242,76 +250,75 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                   <th>Pelapor</th>
                   <th>Lokasi</th>
                   <th>Kategori & Kerusakan</th>
-                  <th>Before</th>
-                  <th>Status & Verifikasi</th>
-                  <th>Estimasi & After</th>
+                  <th>Bukti Kerusakan</th>
+                  <th>Status</th>
+                  <th>Estimasi & Bukti Selesai</th>
                   <th style={{ textAlign: "center" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredReports.map((report) => {
+                  const isExpanded = activeExpandedId === report.id;
                   const verifStatus = report.verifikasiPelapor?.status;
+
                   return (
-                    <tr key={report.id}>
-                      <td>
-                        <span className="report-date">
-                          {report.tanggal || "-"}
-                        </span>
-                      </td>
-                      <td>
-                        <strong className="reporter-name">
-                          {report.namaPelapor}
-                        </strong>
-                      </td>
-                      <td>
-                        <div className="location-info">
-                          <small className="location-faculty">
-                            {report.fakultas || "Fakultas MIPA"}
-                          </small>
-                          <span>{report.gedung}</span>
-                          <small>{report.ruangan}</small>
-                          <button
-                            type="button"
-                            className="btn-lihat-denah"
-                            onClick={() => setDenahReport(report)}
-                          >
-                            Lihat Denah
-                          </button>
-                        </div>
-                      </td>
-                      <td className="desc-cell">
-                        <span className="category-pill">
-                          {report.jenisBarang || report.kategori}
-                        </span>
-                        <UrgensiBadge report={report} />
-                        <p className="report-desc">{report.deskripsi}</p>
-                      </td>
-                      <td>
-                        {report.foto ? (
-                          <button
-                            type="button"
-                            className="thumb-btn"
-                            onClick={() =>
-                              setPreviewImage({
-                                url: report.foto,
-                                title: `Foto Sebelum Perbaikan: ${report.deskripsi}`,
-                              })
-                            }
-                            title="Lihat foto kerusakan (Before)"
-                          >
-                            <img
-                              src={report.foto}
-                              alt="Before"
-                              className="table-thumb"
-                            />
-                            <span>Before</span>
-                          </button>
-                        ) : (
-                          <span className="no-photo">Tidak ada foto</span>
-                        )}
-                      </td>
-                      <td>
-                        <div className="status-stack">
+                    <Fragment key={report.id}>
+                      <tr id={`admin-report-${report.id}`}>
+                        <td>
+                          <span className="report-date">
+                            {report.tanggal || "-"}
+                          </span>
+                        </td>
+                        <td>
+                          <strong className="reporter-name">
+                            {report.namaPelapor}
+                          </strong>
+                        </td>
+                        <td>
+                          <div className="location-info">
+                            <span>{report.gedung}</span>
+                            <small>{report.ruangan}</small>
+                            <button
+                              type="button"
+                              className="btn-lihat-denah"
+                              onClick={() => setDenahReport(report)}
+                            >
+                              Lihat Denah
+                            </button>
+                          </div>
+                        </td>
+                        <td className="desc-cell">
+                          <span className="category-pill">
+                            {report.kategori}
+                          </span>
+                          <UrgensiBadge report={report} />
+                          <p className="report-desc">{report.deskripsi}</p>
+                        </td>
+                        <td>
+                          {report.foto ? (
+                            <button
+                              type="button"
+                              className="thumb-btn"
+                              onClick={() =>
+                                setPreviewImage({
+                                  url: report.foto,
+                                  title: `Foto Kerusakan: ${report.deskripsi}`,
+                                })
+                              }
+                              title="Lihat foto kerusakan"
+                            >
+                              <img
+                                src={report.foto}
+                                alt="Kerusakan"
+                                className="table-thumb"
+                              />
+                              <span>Lihat</span>
+                            </button>
+                          ) : (
+                            <span className="no-photo">Tidak ada foto</span>
+                          )}
+                        </td>
+                        <td>
                           <span
                             className={`status-badge status-${report.status
                               ?.toLowerCase()
@@ -319,108 +326,103 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                           >
                             {report.status}
                           </span>
-                          {report.status === "Selesai" &&
-                            verifStatus === "terkonfirmasi" && (
-                              <span className="verif-pill verif-ok">
-                                ✓ Terverifikasi Pelapor
+                        </td>
+                        <td>
+                          {report.status === "Sedang Diproses" && (
+                            <div className="progress-info">
+                              <span className="estimasi-badge">
+                                ⏱{" "}
+                                {report.estimasiSelesai
+                                  ? report.estimasiSelesai
+                                  : "Estimasi belum ditentukan"}
                               </span>
-                            )}
-                          {report.status === "Selesai" &&
-                            verifStatus === "menunggu" && (
-                              <span className="verif-pill verif-wait">
-                                ⏳ Menunggu Verifikasi
-                              </span>
-                            )}
-                          {verifStatus === "ditolak" && (
-                            <span className="verif-pill verif-reject">
-                              ↺ Perbaikan Ulang Diminta
-                            </span>
+                              {verifStatus === "ditolak" &&
+                                report.verifikasiPelapor?.catatan && (
+                                  <small className="admin-notes-warn">
+                                    Pelapor: &ldquo;
+                                    {report.verifikasiPelapor.catatan}&rdquo;
+                                  </small>
+                                )}
+                            </div>
                           )}
-                        </div>
-                      </td>
-                      <td>
-                        {report.status === "Sedang Diproses" && (
-                          <div className="progress-info">
-                            <span className="estimasi-badge">
-                              ⏱{" "}
-                              {report.estimasiSelesai
-                                ? report.estimasiSelesai
-                                : "Estimasi belum ditentukan"}
-                            </span>
-                            {verifStatus === "ditolak" &&
-                              report.verifikasiPelapor?.catatan && (
-                                <small className="admin-notes-warn">
-                                  Alasan pelapor: &ldquo;
-                                  {report.verifikasiPelapor.catatan}&rdquo;
+                          {report.status === "Selesai" && (
+                            <div className="completed-info">
+                              {report.buktiSelesai ? (
+                                <button
+                                  type="button"
+                                  className="thumb-btn proof-btn"
+                                  onClick={() =>
+                                    setPreviewImage({
+                                      url: report.buktiSelesai,
+                                      title: `Bukti Perbaikan: ${report.deskripsi}`,
+                                    })
+                                  }
+                                  title="Lihat foto bukti perbaikan"
+                                >
+                                  <img
+                                    src={report.buktiSelesai}
+                                    alt="Bukti Selesai"
+                                    className="table-thumb"
+                                  />
+                                  <span>✓ Bukti Foto</span>
+                                </button>
+                              ) : (
+                                <span className="no-proof">
+                                  Belum ada foto bukti
+                                </span>
+                              )}
+                              {verifStatus === "terkonfirmasi" && (
+                                <small className="admin-notes-ok">
+                                  ✓ Dikonfirmasi pelapor
                                 </small>
                               )}
-                          </div>
-                        )}
-                        {report.status === "Selesai" && (
-                          <div className="completed-info">
-                            {report.buktiSelesai ? (
-                              <button
-                                type="button"
-                                className="thumb-btn proof-btn"
-                                onClick={() =>
-                                  setPreviewImage({
-                                    url: report.buktiSelesai,
-                                    title: `Foto Sesudah Perbaikan: ${report.deskripsi}`,
-                                  })
-                                }
-                                title="Lihat foto bukti perbaikan (After)"
-                              >
-                                <img
-                                  src={report.buktiSelesai}
-                                  alt="After"
-                                  className="table-thumb"
-                                />
-                                <span>✓ After</span>
-                              </button>
-                            ) : (
-                              <span className="no-proof">
-                                Belum ada foto bukti
-                              </span>
-                            )}
-                            {report.catatanAdmin && (
-                              <small className="admin-notes">
-                                &ldquo;{report.catatanAdmin}&rdquo;
-                              </small>
-                            )}
-                          </div>
-                        )}
-                        {report.status === "Menunggu" && (
-                          <span className="queue-info">
-                            Menunggu diverifikasi admin
-                          </span>
-                        )}
-                      </td>
-                      <td className="action-cell">
-                        <button
-                          type="button"
-                          className="btn-detail-table"
-                          onClick={() => openDetail(report.id)}
-                          title="Lihat timeline & perbandingan before-after"
-                        >
-                          Timeline
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-update-status"
-                          onClick={() => handleOpenEdit(report)}
-                        >
-                          Perbarui Status
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-delete"
-                          onClick={() => handleDelete(report.id)}
-                          title="Hapus laporan"
-                        >
-                          🗑
-                        </button>
-                      </td>
-                    </tr>
+                              {report.catatanAdmin && (
+                                <small className="admin-notes">
+                                  &ldquo;{report.catatanAdmin}&rdquo;
+                                </small>
+                              )}
+                            </div>
+                          )}
+                          {report.status === "Menunggu" && (
+                            <span className="queue-info">
+                              Menunggu diverifikasi admin
+                            </span>
+                          )}
+                        </td>
+                        <td className="action-cell">
+                          <button
+                            type="button"
+                            className="btn-detail-table"
+                            onClick={() => toggleExpand(report.id)}
+                          >
+                            {isExpanded ? "Tutup" : "Timeline"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-update-status"
+                            onClick={() => handleOpenEdit(report)}
+                          >
+                            Perbarui Status
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-delete"
+                            onClick={() => handleDelete(report.id)}
+                            title="Hapus laporan"
+                          >
+                            🗑
+                          </button>
+                        </td>
+                      </tr>
+
+                      {isExpanded && (
+                        <tr className="admin-inline-detail-row">
+                          <td colSpan="8">
+                            <ReportInlineDetails report={report} />
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -448,7 +450,6 @@ export default function Admin({ selectedReportId, onSelectReport }) {
               <div className="modal-summary">
                 <p>
                   <strong>Pelapor:</strong> {editingReport.namaPelapor} (
-                  {editingReport.fakultas || "Fakultas MIPA"} ·{" "}
                   {editingReport.gedung} - {editingReport.ruangan})
                 </p>
                 <p>
@@ -492,7 +493,7 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                     <span className="required">*</span>
                   </label>
                   <p className="input-hint">
-                    Pelapor akan langsung menerima notifikasi real-time mengenai estimasi perbaikan ini.
+                    Beri tahu pelapor perkiraan durasi perbaikan fasilitas ini.
                   </p>
 
                   <div className="preset-buttons">
@@ -521,26 +522,16 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                 </div>
               )}
 
-              {/* Form Khusus: Selesai -> Wajib Bukti Foto Sesudah Perbaikan */}
+              {/* Form Khusus: Selesai -> Bukti Foto Perbaikan (Proof) */}
               {modalStatus === "Selesai" && (
                 <div className="conditional-section section-selesai">
                   <label>
-                    Wajib Upload Foto Sesudah Perbaikan (After){" "}
+                    Upload Foto Bukti Perbaikan (Proof){" "}
                     <span className="required">*</span>
                   </label>
                   <p className="input-hint">
-                    Pelapor akan membandingkan foto sebelum & sesudah perbaikan untuk mengonfirmasi bahwa kerusakan benar-benar ditangani.
+                    Unggah bukti foto bahwa fasilitas sudah selesai diperbaiki dan siap digunakan kembali.
                   </p>
-
-                  {editingReport.foto && (
-                    <div className="before-mini-preview">
-                      <span>Foto Sebelum (Before):</span>
-                      <img
-                        src={editingReport.foto}
-                        alt="Foto sebelum perbaikan"
-                      />
-                    </div>
-                  )}
 
                   <div className="proof-upload-area">
                     <input
@@ -551,10 +542,9 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                       className="proof-file-input"
                     />
                     <label htmlFor="proof-file" className="proof-upload-label">
-                      📷{" "}
                       {modalBukti
-                        ? "Ganti Foto Sesudah Perbaikan"
-                        : "Pilih Foto Sesudah Perbaikan (Wajib)"}
+                        ? "Ganti Foto Bukti"
+                        : "Pilih Foto Bukti Selesai"}
                     </label>
 
                     {modalBukti && (
@@ -605,7 +595,7 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                   className="btn-save"
                   disabled={saving}
                 >
-                  {saving ? "Menyimpan..." : "Simpan & Kirim Notifikasi"}
+                  {saving ? "Menyimpan..." : "Simpan Perubahan"}
                 </button>
               </div>
             </form>
@@ -620,11 +610,6 @@ export default function Admin({ selectedReportId, onSelectReport }) {
           semuaLaporan={reports}
           onClose={() => setDenahReport(null)}
         />
-      )}
-
-      {/* Modal Detail Timeline & Before-After */}
-      {activeDetailId !== null && (
-        <ReportDetailModal reportId={activeDetailId} onClose={closeDetail} />
       )}
 
       {/* Modal Zoom Gambar */}
