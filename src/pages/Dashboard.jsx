@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
 import { useReports } from "../context/ReportsContext";
+import { useAuth } from "../context/AuthContext";
+import { STATUS, URUTAN_URGENSI } from "../constants";
+import { getDampak, isReportOwner } from "../utils/lokasi";
+import UrgensiBadge from "../components/UrgensiBadges";
 import ReportInlineDetails from "../components/ReportInlineDetails";
 
+const STATUS_FILTERS = ["Semua", ...STATUS, "Perlu Verifikasi"];
+
 function Dashboard({ selectedReportId, onSelectReport }) {
-  const { reports } = useReports();
+  const { reports, loading } = useReports();
+  const { user } = useAuth() || {};
   const [expandedId, setExpandedId] = useState(null);
+  const [filterStatus, setFilterStatus] = useState("Semua");
+  const [filterUrgensi, setFilterUrgensi] = useState("Semua");
 
   const activeExpandedId = selectedReportId ?? expandedId;
 
@@ -31,9 +40,28 @@ function Dashboard({ selectedReportId, onSelectReport }) {
   ).length;
   const selesai = reports.filter((r) => r.status === "Selesai").length;
 
-  const laporanTerbaru = [...reports]
-    .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
-    .slice(0, 8);
+  const laporanTerurut = [...reports].sort(
+    (a, b) =>
+      (b.tanggal || "").localeCompare(a.tanggal || "") || b.id - a.id
+  );
+
+  const laporanTampil = laporanTerurut.filter((report) => {
+    const matchStatus =
+      filterStatus === "Semua"
+        ? true
+        : filterStatus === "Perlu Verifikasi"
+          ? report.status === "Selesai" &&
+            Boolean(report.buktiSelesai) &&
+            report.verifikasiPelapor?.status === "menunggu" &&
+            isReportOwner(report, user)
+          : report.status === filterStatus;
+
+    const { urgensi } = getDampak(report);
+    const matchUrgensi =
+      filterUrgensi === "Semua" || urgensi === filterUrgensi;
+
+    return matchStatus && matchUrgensi;
+  });
 
   return (
     <main className="dashboard">
@@ -45,37 +73,103 @@ function Dashboard({ selectedReportId, onSelectReport }) {
       </header>
 
       <section className="dashboard-stats">
-        <article className="stat-card">
+        <button
+          type="button"
+          className={`stat-card stat-card-btn ${
+            filterStatus === "Semua" ? "active" : ""
+          }`}
+          onClick={() => setFilterStatus("Semua")}
+        >
           <p>Total Laporan</p>
           <h2>{totalLaporan}</h2>
-        </article>
+        </button>
 
-        <article className="stat-card">
+        <button
+          type="button"
+          className={`stat-card stat-card-btn ${
+            filterStatus === "Menunggu" ? "active" : ""
+          }`}
+          onClick={() => setFilterStatus("Menunggu")}
+        >
           <p>Menunggu</p>
           <h2>{menunggu}</h2>
-        </article>
+        </button>
 
-        <article className="stat-card">
+        <button
+          type="button"
+          className={`stat-card stat-card-btn ${
+            filterStatus === "Sedang Diproses" ? "active" : ""
+          }`}
+          onClick={() => setFilterStatus("Sedang Diproses")}
+        >
           <p>Sedang Diproses</p>
           <h2>{diproses}</h2>
-        </article>
+        </button>
 
-        <article className="stat-card">
+        <button
+          type="button"
+          className={`stat-card stat-card-btn ${
+            filterStatus === "Selesai" ? "active" : ""
+          }`}
+          onClick={() => setFilterStatus("Selesai")}
+        >
           <p>Selesai</p>
           <h2>{selesai}</h2>
-        </article>
+        </button>
       </section>
 
       <section className="dashboard-recent">
-        <h2>Laporan Terbaru</h2>
+        <div className="dashboard-recent-header">
+          <h2>Laporan Terbaru</h2>
 
-        {laporanTerbaru.length === 0 ? (
-          <p>Belum ada laporan fasilitas.</p>
+          <div className="dashboard-filters">
+            <div className="dashboard-filter-group">
+              <span className="dashboard-filter-label">Status:</span>
+              {STATUS_FILTERS.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  className={`dashboard-filter-chip ${
+                    filterStatus === st ? "active" : ""
+                  }`}
+                  onClick={() => setFilterStatus(st)}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+
+            <div className="dashboard-filter-group">
+              <span className="dashboard-filter-label">Urgensi:</span>
+              {["Semua", ...URUTAN_URGENSI].map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  className={`dashboard-filter-chip ${
+                    filterUrgensi === u ? "active" : ""
+                  }`}
+                  onClick={() => setFilterUrgensi(u)}
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {loading && reports.length === 0 ? (
+          <p className="dashboard-empty">Memuat laporan fasilitas...</p>
+        ) : laporanTampil.length === 0 ? (
+          <p className="dashboard-empty">
+            Tidak ada laporan yang sesuai dengan filter yang dipilih.
+          </p>
         ) : (
           <div className="report-list">
-            {laporanTerbaru.map((report) => {
+            {laporanTampil.map((report) => {
               const isExpanded = activeExpandedId === report.id;
+              const isOwner = isReportOwner(report, user);
               const awaitingVerify =
+                isOwner &&
                 report.status === "Selesai" &&
                 report.buktiSelesai &&
                 report.verifikasiPelapor?.status === "menunggu";
@@ -92,7 +186,10 @@ function Dashboard({ selectedReportId, onSelectReport }) {
                 >
                   <div className="report-item-row">
                     <div>
-                      <h3>{report.deskripsi}</h3>
+                      <div className="report-item-title">
+                        <h3>{report.deskripsi}</h3>
+                        <UrgensiBadge report={report} />
+                      </div>
                       <p>
                         {report.fakultas || "Fakultas MIPA"} · {report.gedung} ·{" "}
                         {report.ruangan}

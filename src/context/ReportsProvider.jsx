@@ -197,6 +197,7 @@ export function ReportsProvider({ children }) {
         status,
         ...extraData,
         aktor: userRef.current?.name || "Admin Sarpras",
+        aktorRole: userRef.current?.role || "admin",
       }),
     });
     setReports((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
@@ -210,6 +211,7 @@ export function ReportsProvider({ children }) {
         hasil,
         catatan,
         oleh: userRef.current?.name || "Pelapor",
+        olehUsername: userRef.current?.username || "",
       }),
     });
     setReports((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));

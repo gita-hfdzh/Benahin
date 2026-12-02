@@ -144,7 +144,14 @@ export function createApp() {
       buktiSelesai,
       catatanAdmin,
       aktor = "Admin Sarpras",
+      aktorRole,
     } = req.body || {};
+
+    if (aktorRole && aktorRole !== "admin") {
+      return res.status(403).json({
+        error: "Hanya Admin yang dapat mengubah status laporan.",
+      });
+    }
 
     const validStatuses = ["Menunggu", "Sedang Diproses", "Selesai"];
     if (!validStatuses.includes(status)) {
@@ -246,7 +253,9 @@ export function createApp() {
         estimasiSelesai:
           status === "Sedang Diproses"
             ? estimasiSelesai
-            : cur.estimasiSelesai || "",
+            : status === "Menunggu"
+              ? ""
+              : cur.estimasiSelesai || "",
         buktiSelesai: finalBukti,
         catatanAdmin:
           catatanAdmin !== undefined ? catatanAdmin : cur.catatanAdmin || "",
@@ -268,7 +277,12 @@ export function createApp() {
   // Verifikasi Before-After oleh Pelapor
   app.post("/api/reports/:id/verify", async (req, res) => {
     const id = Number(req.params.id);
-    const { hasil, catatan = "", oleh = "Pelapor" } = req.body || {};
+    const {
+      hasil,
+      catatan = "",
+      oleh = "Pelapor",
+      olehUsername = "",
+    } = req.body || {};
 
     if (!["terkonfirmasi", "ditolak"].includes(hasil)) {
       return res.status(400).json({ error: "Hasil verifikasi tidak valid." });
@@ -277,6 +291,22 @@ export function createApp() {
     const existing = readDb().reports.find((r) => r.id === id);
     if (!existing) {
       return res.status(404).json({ error: "Laporan tidak ditemukan." });
+    }
+
+    if (olehUsername) {
+      const ownerUname = String(existing.pelaporUsername || "").toLowerCase();
+      const ownerName = String(existing.namaPelapor || "").toLowerCase();
+      const actorUname = String(olehUsername).toLowerCase();
+      const actorName = String(oleh || "").toLowerCase();
+      const isOwner =
+        (ownerUname && ownerUname === actorUname) ||
+        (!ownerUname && ownerName && ownerName === actorName);
+      if (!isOwner) {
+        return res.status(403).json({
+          error:
+            "Hanya pelapor pemilik laporan yang dapat mengonfirmasi hasil perbaikan.",
+        });
+      }
     }
 
     if (existing.status !== "Selesai" || !existing.buktiSelesai) {
@@ -334,6 +364,10 @@ export function createApp() {
       const next = {
         ...cur,
         status: isConfirmed ? "Selesai" : "Sedang Diproses",
+        buktiSelesai: isConfirmed ? cur.buktiSelesai : null,
+        buktiSelesaiSebelumnya: isConfirmed
+          ? cur.buktiSelesaiSebelumnya || null
+          : cur.buktiSelesai,
         verifikasiPelapor: {
           status: hasil,
           catatan: catatan.trim(),

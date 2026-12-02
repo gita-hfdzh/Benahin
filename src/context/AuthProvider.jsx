@@ -18,6 +18,18 @@ function muatUser() {
   }
 }
 
+function formatNamaPelapor(input) {
+  const base = input.includes("@") ? input.split("@")[0] : input;
+  const words = base
+    .split(/[._\-\s]+/)
+    .map((w) => w.trim())
+    .filter(Boolean);
+  if (words.length === 0) return "Pelapor";
+  return words
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(muatUser);
 
@@ -42,7 +54,6 @@ export function AuthProvider({ children }) {
     }
 
     if (targetRole === "admin") {
-      // Validasi akun Admin
       if (
         (cleanUser === DEFAULT_ACCOUNTS.admin.username ||
           cleanUser === DEFAULT_ACCOUNTS.admin.email) &&
@@ -59,65 +70,21 @@ export function AuthProvider({ children }) {
       }
       return {
         success: false,
-        error: "Kredensial Admin salah! Gunakan username 'admin' dan password 'admin123'.",
+        error:
+          "Kredensial Admin salah! Gunakan username 'admin' dan password 'admin123'.",
       };
-    } else {
-      // Validasi akun Pelapor default
-      if (
-        cleanUser === DEFAULT_ACCOUNTS.pelapor.username ||
-        cleanUser === DEFAULT_ACCOUNTS.pelapor.email
-      ) {
-        if (cleanPass !== DEFAULT_ACCOUNTS.pelapor.password) {
-          return {
-            success: false,
-            error: "Password pelapor salah! (Default: pelapor123)",
-          };
-        }
-        const pelaporData = {
-          username: DEFAULT_ACCOUNTS.pelapor.username,
-          name: DEFAULT_ACCOUNTS.pelapor.name,
-          role: "pelapor",
-          email: DEFAULT_ACCOUNTS.pelapor.email,
-        };
-        setUser(pelaporData);
-        return { success: true, user: pelaporData };
-      }
+    }
 
-      // Pelapor dapat masuk dengan nama/username kustom
-      if (cleanPass.length < 3) {
+    if (
+      cleanUser === DEFAULT_ACCOUNTS.pelapor.username ||
+      cleanUser === DEFAULT_ACCOUNTS.pelapor.email
+    ) {
+      if (cleanPass !== DEFAULT_ACCOUNTS.pelapor.password) {
         return {
           success: false,
-          error: "Password minimal 3 karakter.",
+          error: "Password pelapor salah! (Default: pelapor123)",
         };
       }
-
-      const formattedName = cleanUser
-        .split(" ")
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(" ");
-
-      const customPelapor = {
-        username: cleanUser,
-        name: formattedName,
-        role: "pelapor",
-        email: cleanUser.includes("@") ? cleanUser : `${cleanUser}@kampus.ac.id`,
-      };
-      setUser(customPelapor);
-      return { success: true, user: customPelapor };
-    }
-  };
-
-  const quickLogin = (role) => {
-    if (role === "admin") {
-      const adminData = {
-        username: DEFAULT_ACCOUNTS.admin.username,
-        name: DEFAULT_ACCOUNTS.admin.name,
-        role: "admin",
-        email: DEFAULT_ACCOUNTS.admin.email,
-      };
-      setUser(adminData);
-      return adminData;
-    } else {
       const pelaporData = {
         username: DEFAULT_ACCOUNTS.pelapor.username,
         name: DEFAULT_ACCOUNTS.pelapor.name,
@@ -125,8 +92,24 @@ export function AuthProvider({ children }) {
         email: DEFAULT_ACCOUNTS.pelapor.email,
       };
       setUser(pelaporData);
-      return pelaporData;
+      return { success: true, user: pelaporData };
     }
+
+    if (cleanPass.length < 3) {
+      return {
+        success: false,
+        error: "Password minimal 3 karakter.",
+      };
+    }
+
+    const customPelapor = {
+      username: cleanUser,
+      name: formatNamaPelapor(cleanUser),
+      role: "pelapor",
+      email: cleanUser.includes("@") ? cleanUser : `${cleanUser}@kampus.ac.id`,
+    };
+    setUser(customPelapor);
+    return { success: true, user: customPelapor };
   };
 
   const logout = () => {
@@ -138,7 +121,6 @@ export function AuthProvider({ children }) {
       value={{
         user,
         login,
-        quickLogin,
         logout,
         isAuthenticated: !!user,
         isAdmin: user?.role === "admin",

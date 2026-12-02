@@ -75,6 +75,7 @@ function App() {
   });
 
   const [selectedReportId, setSelectedReportId] = useState(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -125,8 +126,14 @@ function App() {
     setSelectedReportId(reportId);
   };
 
-  const handleLogout = () => {
+  const handleLogoutClick = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  const handleConfirmLogout = () => {
+    setShowLogoutConfirm(false);
     setSelectedReportId(null);
+    setActiveTab({ admin: "admin", pelapor: "dashboard" });
     logout();
   };
 
@@ -189,7 +196,7 @@ function App() {
             <button
               type="button"
               className="btn-sidebar-logout"
-              onClick={handleLogout}
+              onClick={handleLogoutClick}
             >
               <LogoutIcon />
               <span>Keluar</span>
@@ -255,6 +262,43 @@ function App() {
           {halaman === "denah" && isAdmin && <Denah />}
         </main>
       </div>
+
+      {showLogoutConfirm && (
+        <div
+          className="logout-confirm-overlay"
+          onClick={() => setShowLogoutConfirm(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-confirm-title"
+        >
+          <div
+            className="logout-confirm-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="logout-confirm-title">Konfirmasi Keluar</h3>
+            <p>
+              Apakah Anda yakin ingin keluar dari akun{" "}
+              <strong>{user.name}</strong>?
+            </p>
+            <div className="logout-confirm-actions">
+              <button
+                type="button"
+                className="btn-logout-cancel"
+                onClick={() => setShowLogoutConfirm(false)}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                className="btn-logout-proceed"
+                onClick={handleConfirmLogout}
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

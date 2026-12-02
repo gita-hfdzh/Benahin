@@ -9,7 +9,7 @@ import "./Admin.css";
 const PRESET_ESTIMASI = ["1 Hari", "2-3 Hari", "1 Minggu", "2 Minggu"];
 
 export default function Admin({ selectedReportId, onSelectReport }) {
-  const { reports, updateStatus, deleteReport } = useReports();
+  const { reports, loading, updateStatus, deleteReport } = useReports();
 
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
@@ -137,9 +137,14 @@ export default function Admin({ selectedReportId, onSelectReport }) {
   };
 
   // Hapus laporan dengan konfirmasi
-  const handleDelete = (id) => {
-    if (window.confirm("Apakah Anda yakin ingin menghapus laporan ini?")) {
-      deleteReport(id);
+  const handleDelete = async (id) => {
+    if (!window.confirm("Apakah Anda yakin ingin menghapus laporan ini?")) {
+      return;
+    }
+    try {
+      await deleteReport(id);
+    } catch (err) {
+      window.alert(err.message || "Gagal menghapus laporan.");
     }
   };
 
@@ -237,7 +242,11 @@ export default function Admin({ selectedReportId, onSelectReport }) {
 
       {/* Daftar / Tabel Laporan */}
       <section className="admin-table-container">
-        {filteredReports.length === 0 ? (
+        {loading && reports.length === 0 ? (
+          <div className="admin-empty">
+            <p>Memuat daftar laporan...</p>
+          </div>
+        ) : filteredReports.length === 0 ? (
           <div className="admin-empty">
             <p>Tidak ada laporan yang sesuai dengan pencarian atau filter.</p>
           </div>
@@ -276,6 +285,9 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                         </td>
                         <td>
                           <div className="location-info">
+                            <small className="location-faculty">
+                              {report.fakultas || "Fakultas MIPA"}
+                            </small>
                             <span>{report.gedung}</span>
                             <small>{report.ruangan}</small>
                             <button
@@ -289,7 +301,9 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                         </td>
                         <td className="desc-cell">
                           <span className="category-pill">
-                            {report.kategori}
+                            {report.jenisBarang
+                              ? `${report.kategori} · ${report.jenisBarang}`
+                              : report.kategori}
                           </span>
                           <UrgensiBadge report={report} />
                           <p className="report-desc">{report.deskripsi}</p>
@@ -390,28 +404,30 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                           )}
                         </td>
                         <td className="action-cell">
-                          <button
-                            type="button"
-                            className="btn-detail-table"
-                            onClick={() => toggleExpand(report.id)}
-                          >
-                            {isExpanded ? "Tutup" : "Timeline"}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-update-status"
-                            onClick={() => handleOpenEdit(report)}
-                          >
-                            Perbarui Status
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-delete"
-                            onClick={() => handleDelete(report.id)}
-                            title="Hapus laporan"
-                          >
-                            🗑
-                          </button>
+                          <div className="action-buttons">
+                            <button
+                              type="button"
+                              className="btn-detail-table"
+                              onClick={() => toggleExpand(report.id)}
+                            >
+                              {isExpanded ? "Tutup" : "Timeline"}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-update-status"
+                              onClick={() => handleOpenEdit(report)}
+                            >
+                              Perbarui Status
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-delete"
+                              onClick={() => handleDelete(report.id)}
+                              title="Hapus laporan"
+                            >
+                              🗑
+                            </button>
+                          </div>
                         </td>
                       </tr>
 

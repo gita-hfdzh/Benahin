@@ -29,7 +29,6 @@
     "vite": "^8.3.0"
   },
   "description": "Aplikasi untuk melaporkan dan memantau kerusakan pada fasilitas kampus.",
-  "main": "eslint.config.js",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gita-hfdzh/Benahin.git"

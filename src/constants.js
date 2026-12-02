@@ -68,10 +68,6 @@ export const FAKULTAS_LOKASI = [
   },
 ];
 
-export const FAKULTAS = FAKULTAS_LOKASI.map((f) => f.nama);
-export const GEDUNG = FAKULTAS_LOKASI.flatMap((f) => f.gedung.map((g) => g.nama));
-export const LANTAI = [1, 2, 3];
-
 export const DEFAULT_ACCOUNTS = {
   admin: {
     username: "admin",

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useReports } from "../context/ReportsContext";
 import { useAuth } from "../context/AuthContext";
 import { formatTanggalWaktu } from "../utils/formatWaktu";
+import { isReportOwner } from "../utils/lokasi";
 import "./ReportInlineDetails.css";
 
 function getTimelineTone(status) {
@@ -12,7 +13,7 @@ function getTimelineTone(status) {
 
 export default function ReportInlineDetails({ report }) {
   const { verifyRepair } = useReports();
-  const { isPelapor } = useAuth() || {};
+  const { user, isPelapor } = useAuth() || {};
 
   const [compareMode, setCompareMode] = useState("side");
   const [sliderPos, setSliderPos] = useState(50);
@@ -25,11 +26,13 @@ export default function ReportInlineDetails({ report }) {
 
   const hasBefore = Boolean(report.foto);
   const hasAfter = Boolean(report.buktiSelesai);
-  const canVerify =
+  const isOwner = isReportOwner(report, user);
+  const awaitingVerify =
     isPelapor &&
     report.status === "Selesai" &&
     report.verifikasiPelapor?.status === "menunggu" &&
     hasAfter;
+  const canVerify = awaitingVerify && isOwner;
 
   const handleConfirm = async () => {
     setSubmitting(true);
@@ -184,6 +187,15 @@ export default function ReportInlineDetails({ report }) {
       </div>
 
       {/* Konfirmasi Pelapor */}
+      {awaitingVerify && !isOwner && (
+        <div className="verify-banner verify-banner-info">
+          <strong>Menunggu Konfirmasi Pelapor</strong>
+          <span>
+            Hanya pelapor terkait ({report.namaPelapor}) yang dapat mengonfirmasi apakah perbaikan sudah teratasi.
+          </span>
+        </div>
+      )}
+
       {canVerify && (
         <div className="verify-action-box">
           <h4>Konfirmasi Hasil Perbaikan</h4>

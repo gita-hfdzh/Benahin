@@ -425,9 +425,18 @@
 /* Action Buttons */
 .action-cell {
   white-space: nowrap;
+}
+
+.action-buttons {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.location-faculty {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .btn-update-status {

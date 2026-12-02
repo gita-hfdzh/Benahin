@@ -49,6 +49,12 @@
   color: #92400e;
 }
 
+.verify-banner-info {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+}
+
 .compare-toggle {
   display: inline-flex;
   background: #e2e8f0;

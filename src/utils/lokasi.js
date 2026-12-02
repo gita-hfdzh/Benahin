@@ -100,6 +100,17 @@ export function getDampak(report) {
   return { terdampak, urgensi };
 }
 
+export function isReportOwner(report, user) {
+  if (!report || !user) return false;
+  const ownerUname = String(report.pelaporUsername || "").trim().toLowerCase();
+  const ownerName = String(report.namaPelapor || "").trim().toLowerCase();
+  const userUname = String(user.username || "").trim().toLowerCase();
+  const userName = String(user.name || "").trim().toLowerCase();
+
+  if (ownerUname) return ownerUname === userUname;
+  return Boolean(ownerName && ownerName === userName);
+}
+
 export function kotakRuangan(indexRuang, totalRuang = 8) {
   const margin = 20;
   if (totalRuang <= 4) {
