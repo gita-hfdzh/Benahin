@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { useReports } from "../context/ReportsContext";
-import { STATUS } from "../constants";
+import { STATUS, URUTAN_URGENSI } from "../constants";
+import { getDampak } from "../utils/lokasi";
 import DenahModal from "../components/DenahModal";
 import UrgensiBadge from "../components/UrgensiBadges";
 import ReportInlineDetails from "../components/ReportInlineDetails";
@@ -13,6 +14,7 @@ export default function Admin({ selectedReportId, onSelectReport }) {
 
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
+  const [filterUrgensi, setFilterUrgensi] = useState("Semua");
   const [editingReport, setEditingReport] = useState(null);
   const [modalStatus, setModalStatus] = useState("Menunggu");
   const [modalEstimasi, setModalEstimasi] = useState("");
@@ -45,6 +47,8 @@ export default function Admin({ selectedReportId, onSelectReport }) {
   // Filter laporan
   const filteredReports = reports.filter((r) => {
     const matchStatus = filterStatus === "Semua" || r.status === filterStatus;
+    const { urgensi } = getDampak(r);
+    const matchUrgensi = filterUrgensi === "Semua" || urgensi === filterUrgensi;
     const q = search.toLowerCase();
     const matchQuery =
       !q ||
@@ -55,7 +59,7 @@ export default function Admin({ selectedReportId, onSelectReport }) {
       r.deskripsi?.toLowerCase().includes(q) ||
       r.kategori?.toLowerCase().includes(q) ||
       r.jenisBarang?.toLowerCase().includes(q);
-    return matchStatus && matchQuery;
+    return matchStatus && matchUrgensi && matchQuery;
   });
 
   // Statistik ringkas
@@ -225,18 +229,34 @@ export default function Admin({ selectedReportId, onSelectReport }) {
           )}
         </div>
 
-        <div className="filter-chips">
-          <span className="filter-label">Status:</span>
-          {["Semua", ...STATUS].map((st) => (
-            <button
-              key={st}
-              type="button"
-              className={`filter-chip ${filterStatus === st ? "active" : ""}`}
-              onClick={() => setFilterStatus(st)}
-            >
-              {st}
-            </button>
-          ))}
+        <div className="admin-filter-groups">
+          <div className="filter-chips">
+            <span className="filter-label">Status:</span>
+            {["Semua", ...STATUS].map((st) => (
+              <button
+                key={st}
+                type="button"
+                className={`filter-chip ${filterStatus === st ? "active" : ""}`}
+                onClick={() => setFilterStatus(st)}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+
+          <div className="filter-chips">
+            <span className="filter-label">Urgensi:</span>
+            {["Semua", ...URUTAN_URGENSI].map((u) => (
+              <button
+                key={u}
+                type="button"
+                className={`filter-chip ${filterUrgensi === u ? "active" : ""}`}
+                onClick={() => setFilterUrgensi(u)}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 

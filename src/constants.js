@@ -68,6 +68,10 @@ export const FAKULTAS_LOKASI = [
   },
 ];
 
+export const GEDUNG = FAKULTAS_LOKASI.flatMap((f) =>
+  f.gedung.map((g) => g.nama)
+);
+
 export const DEFAULT_ACCOUNTS = {
   admin: {
     username: "admin",
@@ -87,8 +91,8 @@ export const DEFAULT_ACCOUNTS = {
 
 export const URGENSI = {
   Rendah: { warna: "#0284c7", latar: "#e0f2fe" },
-  Sedang: { warna: "#d97706", latar: "#ffedd5" },
-  Tinggi: { warna: "#dc2626", latar: "#fee2e2" },
+  Sedang: { warna: "#c2410c", latar: "#ffedd5" },
+  Tinggi: { warna: "#c51515", latar: "#fee2e2" },
 };
 export const URUTAN_URGENSI = ["Tinggi", "Sedang", "Rendah"];
 
