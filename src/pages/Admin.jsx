@@ -46,6 +46,9 @@ export default function Admin({ selectedReportId, onSelectReport }) {
   const [previewImage, setPreviewImage] = useState(null);
   const [denahReport, setDenahReport] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
+  const [deletingReport, setDeletingReport] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const activeExpandedId = selectedReportId ?? expandedId;
 
@@ -161,15 +164,29 @@ export default function Admin({ selectedReportId, onSelectReport }) {
     }
   };
 
-  // Hapus laporan dengan konfirmasi
-  const handleDelete = async (id) => {
-    if (!window.confirm("Apakah Anda yakin ingin menghapus laporan ini?")) {
-      return;
-    }
+  // Buka konfirmasi hapus laporan
+  const handleOpenDelete = (report) => {
+    setDeletingReport(report);
+    setDeleteError("");
+  };
+
+  const handleCloseDelete = () => {
+    if (deleting) return;
+    setDeletingReport(null);
+    setDeleteError("");
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingReport) return;
+    setDeleting(true);
+    setDeleteError("");
     try {
-      await deleteReport(id);
+      await deleteReport(deletingReport.id);
+      setDeletingReport(null);
+      setDeleting(false);
     } catch (err) {
-      window.alert(err.message || "Gagal menghapus laporan.");
+      setDeleteError(err.message || "Gagal menghapus laporan.");
+      setDeleting(false);
     }
   };
 
@@ -463,7 +480,7 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                             <button
                               type="button"
                               className="btn-delete"
-                              onClick={() => handleDelete(report.id)}
+                              onClick={() => handleOpenDelete(report)}
                               title="Hapus laporan"
                               aria-label="Hapus laporan"
                             >
@@ -668,6 +685,65 @@ export default function Admin({ selectedReportId, onSelectReport }) {
           semuaLaporan={reports}
           onClose={() => setDenahReport(null)}
         />
+      )}
+
+      {/* Modal Konfirmasi Hapus Laporan */}
+      {deletingReport && (
+        <div
+          className="modal-overlay"
+          onClick={handleCloseDelete}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-confirm-title"
+        >
+          <div
+            className="modal-card delete-confirm-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3 id="delete-confirm-title">Konfirmasi Hapus Laporan</h3>
+              <button
+                className="modal-close-btn"
+                onClick={handleCloseDelete}
+                type="button"
+                disabled={deleting}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="delete-confirm-body">
+              <p>
+                Apakah Anda yakin ingin menghapus laporan{" "}
+                <strong>&ldquo;{deletingReport.deskripsi}&rdquo;</strong> di{" "}
+                {deletingReport.gedung} ({deletingReport.ruangan})?
+              </p>
+
+              {deleteError && (
+                <div className="modal-error-banner">{deleteError}</div>
+              )}
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={handleCloseDelete}
+                  disabled={deleting}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  className="btn-delete-confirm"
+                  onClick={handleConfirmDelete}
+                  disabled={deleting}
+                >
+                  {deleting ? "Menghapus..." : "Ya, Hapus"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Modal Zoom Gambar */}
