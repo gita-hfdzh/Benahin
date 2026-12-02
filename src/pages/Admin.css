@@ -463,13 +463,16 @@
 }
 
 .btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 6px 8px;
   background: #fee2e2;
   color: #b91c1c;
   border: 1px solid #fecaca;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 12px;
+  line-height: 1;
   transition: all 0.2s;
 }
 

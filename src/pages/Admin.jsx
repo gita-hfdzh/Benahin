@@ -9,6 +9,27 @@ import "./Admin.css";
 
 const PRESET_ESTIMASI = ["1 Hari", "2-3 Hari", "1 Minggu", "2 Minggu"];
 
+function TrashIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="3 6 5 6 21 6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <line x1="10" y1="11" x2="10" y2="17" />
+      <line x1="14" y1="11" x2="14" y2="17" />
+    </svg>
+  );
+}
+
 export default function Admin({ selectedReportId, onSelectReport }) {
   const { reports, loading, updateStatus, deleteReport } = useReports();
 
@@ -444,8 +465,9 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                               className="btn-delete"
                               onClick={() => handleDelete(report.id)}
                               title="Hapus laporan"
+                              aria-label="Hapus laporan"
                             >
-                              🗑
+                              <TrashIcon />
                             </button>
                           </div>
                         </td>
