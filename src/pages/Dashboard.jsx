@@ -196,6 +196,11 @@ function Dashboard({ selectedReportId, onSelectReport }) {
                       </p>
                       <div className="report-item-meta">
                         <small>{report.tanggal}</small>
+                        {(report.pengikut?.length || 0) > 0 && (
+                          <small>
+                            · +{report.pengikut.length} pelapor ikut memantau
+                          </small>
+                        )}
                         {report.status === "Sedang Diproses" &&
                           report.estimasiSelesai && (
                             <small className="dashboard-estimasi">

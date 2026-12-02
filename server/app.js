@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mutateDb, readDb, makeId } from "./store.js";
+import { cariLaporanDuplikat, isLaporanAktif } from "../shared/duplikat.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, "..", "dist");
@@ -23,6 +24,38 @@ export function createApp() {
         sseClients.delete(res);
       }
     }
+  }
+
+  // Buat notifikasi untuk pelapor utama dan semua pengikut laporan
+  function buildFollowerNotifications(report, base) {
+    const recipients = [
+      {
+        username: report.pelaporUsername || "",
+        name: report.namaPelapor || "",
+      },
+      ...(Array.isArray(report.pengikut) ? report.pengikut : []),
+    ];
+
+    const seen = new Set();
+    const result = [];
+    for (const r of recipients) {
+      const uname = String(r.username || "").trim().toLowerCase();
+      const name = String(r.name || "").trim().toLowerCase();
+      const key = uname ? `u:${uname}` : name ? `n:${name}` : "";
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+
+      result.push({
+        id: makeId("notif"),
+        reportId: report.id,
+        targetRole: "pelapor",
+        targetUsername: r.username || "",
+        targetName: r.name || "",
+        dibaca: false,
+        ...base,
+      });
+    }
+    return result;
   }
 
   app.get("/api/health", (_req, res) => {
@@ -63,7 +96,7 @@ export function createApp() {
     res.json(reports);
   });
 
-  // Buat laporan baru
+  // Buat laporan baru (dengan pencegahan laporan duplikat)
   app.post("/api/reports", async (req, res) => {
     const data = req.body || {};
     if (!data.namaPelapor || !data.gedung || !data.ruangan || !data.deskripsi) {
@@ -72,67 +105,186 @@ export function createApp() {
       });
     }
 
-    const now = new Date().toISOString();
-    const newReport = {
-      ...data,
-      id: Date.now(),
-      fakultas: data.fakultas || "Fakultas MIPA",
-      status: "Menunggu",
-      tanggal: now.slice(0, 10),
-      timeline: [
-        {
-          id: makeId("tl"),
-          status: "Menunggu",
-          judul: "Laporan Diterima",
-          deskripsi: `Laporan kerusakan di ${data.gedung} (${data.ruangan}) telah diterima dan menunggu penugasan teknisi.`,
-          aktor: data.namaPelapor,
-          waktu: now,
+    const outcome = await mutateDb((db) => {
+      const { exactMatch } = cariLaporanDuplikat(db.reports, data);
+      if (exactMatch) {
+        return { duplicate: exactMatch };
+      }
+
+      const now = new Date().toISOString();
+      const maxId = db.reports.reduce(
+        (max, r) => Math.max(max, Number(r.id) || 0),
+        0
+      );
+      const nextId = Math.max(Date.now(), maxId + 1);
+
+      const newReport = {
+        ...data,
+        id: nextId,
+        fakultas: data.fakultas || "Fakultas MIPA",
+        pengikut: [],
+        status: "Menunggu",
+        tanggal: now.slice(0, 10),
+        timeline: [
+          {
+            id: makeId("tl"),
+            status: "Menunggu",
+            judul: "Laporan Diterima",
+            deskripsi: `Laporan kerusakan di ${data.gedung} (${data.ruangan}) telah diterima dan menunggu penugasan teknisi.`,
+            aktor: data.namaPelapor,
+            waktu: now,
+          },
+        ],
+        verifikasiPelapor: {
+          status: "belum",
+          catatan: "",
+          waktu: null,
+          oleh: "",
         },
-      ],
-      verifikasiPelapor: {
-        status: "belum",
-        catatan: "",
-        waktu: null,
-        oleh: "",
-      },
-    };
+      };
 
-    const notifAdmin = {
-      id: makeId("notif"),
-      reportId: newReport.id,
-      targetRole: "admin",
-      targetUsername: "admin",
-      targetName: "Admin Sarpras",
-      type: "report_created",
-      judul: "Laporan kerusakan baru",
-      pesan: `${newReport.namaPelapor} melaporkan ${newReport.jenisBarang || newReport.kategori} di ${newReport.gedung} (${newReport.ruangan}).`,
-      waktu: now,
-      dibaca: false,
-    };
+      const notifAdmin = {
+        id: makeId("notif"),
+        reportId: newReport.id,
+        targetRole: "admin",
+        targetUsername: "admin",
+        targetName: "Admin Sarpras",
+        type: "report_created",
+        judul: "Laporan kerusakan baru",
+        pesan: `${newReport.namaPelapor} melaporkan ${newReport.jenisBarang || newReport.kategori} di ${newReport.gedung} (${newReport.ruangan}).`,
+        waktu: now,
+        dibaca: false,
+      };
 
-    const notifPelapor = {
-      id: makeId("notif"),
-      reportId: newReport.id,
-      targetRole: "pelapor",
-      targetUsername: newReport.pelaporUsername || "",
-      targetName: newReport.namaPelapor,
-      type: "status_menunggu",
-      judul: "Laporan diterima",
-      pesan: `Laporan Anda untuk ${newReport.gedung} (${newReport.ruangan}) telah diterima dan menunggu verifikasi teknisi.`,
-      waktu: now,
-      dibaca: false,
-    };
+      const notifPelapor = {
+        id: makeId("notif"),
+        reportId: newReport.id,
+        targetRole: "pelapor",
+        targetUsername: newReport.pelaporUsername || "",
+        targetName: newReport.namaPelapor,
+        type: "status_menunggu",
+        judul: "Laporan diterima",
+        pesan: `Laporan Anda untuk ${newReport.gedung} (${newReport.ruangan}) telah diterima dan menunggu verifikasi teknisi.`,
+        waktu: now,
+        dibaca: false,
+      };
 
-    await mutateDb((db) => {
       db.reports.unshift(newReport);
       db.notifications.unshift(notifAdmin, notifPelapor);
+
+      return { newReport, notifAdmin, notifPelapor };
     });
 
-    broadcast("report:created", newReport);
-    broadcast("notification:created", notifAdmin);
-    broadcast("notification:created", notifPelapor);
+    if (outcome.duplicate) {
+      return res.status(409).json({
+        error: `Laporan serupa di ${outcome.duplicate.gedung} (${outcome.duplicate.ruangan}) untuk ${outcome.duplicate.jenisBarang || outcome.duplicate.kategori} sudah tercatat dan masih aktif (${outcome.duplicate.status}). Silakan klik "Ikut Pantau" agar tidak terjadi duplikasi.`,
+        duplicate: outcome.duplicate,
+      });
+    }
 
-    return res.status(201).json(newReport);
+    broadcast("report:created", outcome.newReport);
+    broadcast("notification:created", outcome.notifAdmin);
+    broadcast("notification:created", outcome.notifPelapor);
+
+    return res.status(201).json(outcome.newReport);
+  });
+
+  // Gabung pantau laporan yang sudah ada (mencegah laporan duplikat)
+  app.post("/api/reports/:id/follow", async (req, res) => {
+    const id = Number(req.params.id);
+    const { username = "", name = "" } = req.body || {};
+
+    const cleanName = String(name || username || "").trim();
+    const cleanUsername = String(username || "").trim();
+    if (!cleanName) {
+      return res.status(400).json({ error: "Identitas pelapor wajib diisi." });
+    }
+
+    const existing = readDb().reports.find((r) => r.id === id);
+    if (!existing) {
+      return res.status(404).json({ error: "Laporan tidak ditemukan." });
+    }
+
+    if (!isLaporanAktif(existing)) {
+      return res.status(400).json({
+        error: "Laporan ini sudah selesai dan terverifikasi. Silakan buat laporan baru.",
+      });
+    }
+
+    const now = new Date().toISOString();
+    const result = await mutateDb((db) => {
+      const idx = db.reports.findIndex((r) => r.id === id);
+      if (idx === -1) return null;
+      const cur = db.reports[idx];
+
+      const unameLower = cleanUsername.toLowerCase();
+      const nameLower = cleanName.toLowerCase();
+
+      const isPrimary =
+        (unameLower &&
+          String(cur.pelaporUsername || "").toLowerCase() === unameLower) ||
+        String(cur.namaPelapor || "").toLowerCase() === nameLower;
+
+      const followers = Array.isArray(cur.pengikut) ? cur.pengikut : [];
+      const alreadyFollower = followers.some(
+        (f) =>
+          (unameLower && String(f.username || "").toLowerCase() === unameLower) ||
+          String(f.name || "").toLowerCase() === nameLower
+      );
+
+      if (isPrimary || alreadyFollower) {
+        return { report: cur, alreadyFollowing: true };
+      }
+
+      const nextFollower = {
+        username: cleanUsername,
+        name: cleanName,
+        waktu: now,
+      };
+
+      const timelineEntry = {
+        id: makeId("tl"),
+        status: cur.status,
+        judul: "Pelapor Tambahan Bergabung",
+        deskripsi: `${cleanName} melaporkan kendala yang sama dan ikut memantau progres perbaikan.`,
+        aktor: cleanName,
+        waktu: now,
+      };
+
+      const notifAdmin = {
+        id: makeId("notif"),
+        reportId: cur.id,
+        targetRole: "admin",
+        targetUsername: "admin",
+        targetName: "Admin Sarpras",
+        type: "report_created",
+        judul: "Laporan serupa dikonfirmasi pelapor lain",
+        pesan: `${cleanName} ikut melaporkan kerusakan yang sama di ${cur.gedung} (${cur.ruangan}).`,
+        waktu: now,
+        dibaca: false,
+      };
+
+      const updated = {
+        ...cur,
+        pengikut: [...followers, nextFollower],
+        timeline: [...(cur.timeline || []), timelineEntry],
+      };
+
+      db.reports[idx] = updated;
+      db.notifications.unshift(notifAdmin);
+      return { report: updated, notifAdmin, alreadyFollowing: false };
+    });
+
+    if (!result) {
+      return res.status(404).json({ error: "Laporan tidak ditemukan." });
+    }
+
+    if (!result.alreadyFollowing) {
+      broadcast("report:updated", result.report);
+      broadcast("notification:created", result.notifAdmin);
+    }
+
+    return res.json(result);
   });
 
   // Perbarui status laporan oleh Admin / Teknisi
@@ -222,18 +374,12 @@ export function createApp() {
       waktu: now,
     };
 
-    const notifPelapor = {
-      id: makeId("notif"),
-      reportId: existing.id,
-      targetRole: "pelapor",
-      targetUsername: existing.pelaporUsername || "",
-      targetName: existing.namaPelapor,
+    const notifsPelapor = buildFollowerNotifications(existing, {
       type: notifType,
       judul: notifJudul,
       pesan: notifPesan,
       waktu: now,
-      dibaca: false,
-    };
+    });
 
     const updatedReport = await mutateDb((db) => {
       const idx = db.reports.findIndex((r) => r.id === id);
@@ -264,12 +410,14 @@ export function createApp() {
       };
 
       db.reports[idx] = next;
-      db.notifications.unshift(notifPelapor);
+      db.notifications.unshift(...notifsPelapor);
       return next;
     });
 
     broadcast("report:updated", updatedReport);
-    broadcast("notification:created", notifPelapor);
+    for (const notif of notifsPelapor) {
+      broadcast("notification:created", notif);
+    }
 
     return res.json(updatedReport);
   });

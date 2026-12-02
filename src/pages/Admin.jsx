@@ -340,6 +340,11 @@ export default function Admin({ selectedReportId, onSelectReport }) {
                           <strong className="reporter-name">
                             {report.namaPelapor}
                           </strong>
+                          {(report.pengikut?.length || 0) > 0 && (
+                            <small style={{ display: "block", color: "#2563eb", fontSize: "11px" }}>
+                              +{report.pengikut.length} pelapor ikut
+                            </small>
+                          )}
                         </td>
                         <td>
                           <div className="location-info">

@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { KATEGORI, FAKULTAS_LOKASI, BARANG, URGENSI } from "../constants";
 import { useAuth } from "../context/AuthContext";
+import { useReports } from "../context/ReportsContext";
 import {
   hitungUrgensi,
   cariBarang,
   getGedungByFakultas,
   getLantaiByGedung,
   getRuanganByLantai,
+  isReportOwner,
 } from "../utils/lokasi";
+import { cariLaporanDuplikat } from "../../shared/duplikat";
 import "./ReportForm.css";
 
 function buatFormAwal(namaPelapor = "") {
@@ -26,11 +29,25 @@ function buatFormAwal(namaPelapor = "") {
   };
 }
 
+function isSudahMengikuti(report, user) {
+  if (!report || !user) return false;
+  if (isReportOwner(report, user)) return true;
+  const uname = String(user.username || "").trim().toLowerCase();
+  const uFullName = String(user.name || "").trim().toLowerCase();
+  return (report.pengikut || []).some(
+    (f) =>
+      (uname && String(f.username || "").toLowerCase() === uname) ||
+      (uFullName && String(f.name || "").toLowerCase() === uFullName)
+  );
+}
+
 export default function ReportForm({ onSubmit, onSubmitted }) {
   const { user } = useAuth() || {};
+  const { reports = [], followReport } = useReports() || {};
   const [form, setForm] = useState(() => buatFormAwal(user?.name || ""));
   const [foto, setFoto] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [followingId, setFollowingId] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
   const daftarGedung = getGedungByFakultas(form.fakultas);
@@ -102,8 +119,33 @@ export default function ReportForm({ onSubmit, onSubmitted }) {
   const terdampak = barang ? barang.terdampak : 1;
   const urgensi = hitungUrgensi(terdampak);
 
+  const { exactMatch, relatedActive } = cariLaporanDuplikat(reports, form);
+
+  const handleFollow = async (reportId) => {
+    if (!followReport) return;
+    setFollowingId(reportId);
+    setFeedback(null);
+    try {
+      const res = await followReport(reportId);
+      setFeedback({
+        type: "success",
+        text: res?.alreadyFollowing
+          ? "Anda sudah mengikuti laporan tersebut. Perkembangan status dapat dipantau di Dashboard."
+          : "Berhasil ikut memantau laporan! Anda akan mendapat notifikasi real-time saat status perbaikan diperbarui.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err.message || "Gagal bergabung memantau laporan.",
+      });
+    } finally {
+      setFollowingId(null);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (exactMatch) return;
     setSubmitting(true);
     setFeedback(null);
     try {
@@ -266,6 +308,90 @@ export default function ReportForm({ onSubmit, onSubmitted }) {
           <strong style={{ color: URGENSI[urgensi].warna }}>{urgensi}</strong>
         </small>
 
+        {/* Peringatan Duplikat Ketat */}
+        {exactMatch && (
+          <div className="duplicate-alert-box" role="alert">
+            <div className="duplicate-alert-header">
+              <strong>Laporan yang Sama Sudah Aktif</strong>
+              <span
+                className={`status-badge status-${exactMatch.status
+                  ?.toLowerCase()
+                  .replace(/\s+/g, "-")}`}
+              >
+                {exactMatch.status}
+              </span>
+            </div>
+            <p className="duplicate-alert-desc">
+              <strong>{exactMatch.gedung} · {exactMatch.ruangan}</strong> ({exactMatch.jenisBarang || exactMatch.kategori}): &ldquo;{exactMatch.deskripsi}&rdquo;
+            </p>
+            <small className="duplicate-alert-meta">
+              Dilaporkan oleh {exactMatch.namaPelapor} pada {exactMatch.tanggal}
+              {exactMatch.estimasiSelesai
+                ? ` · Estimasi: ${exactMatch.estimasiSelesai}`
+                : ""}
+              {(exactMatch.pengikut?.length || 0) > 0
+                ? ` · +${exactMatch.pengikut.length} pelapor ikut memantau`
+                : ""}
+            </small>
+
+            <div className="duplicate-alert-actions">
+              {isSudahMengikuti(exactMatch, user) ? (
+                <span className="duplicate-already-tag">
+                  ✓ Anda sudah terdaftar memantau laporan ini di Dashboard
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-follow-report"
+                  disabled={followingId === exactMatch.id}
+                  onClick={() => handleFollow(exactMatch.id)}
+                >
+                  {followingId === exactMatch.id
+                    ? "Memproses..."
+                    : "Ikut Pantau Laporan Ini (Tanpa Duplikat)"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Info laporan aktif lain untuk barang multi-unit di ruangan yang sama */}
+        {!exactMatch && relatedActive.length > 0 && (
+          <div className="duplicate-hint-box">
+            <strong>
+              Info: Terdapat {relatedActive.length} laporan aktif untuk{" "}
+              {form.jenisBarang} di {form.ruangan}
+            </strong>
+            <p>
+              Jika unit yang bermasalah sama, klik <em>Ikut Pantau</em> agar tidak terjadi laporan duplikat. Jika unitnya berbeda, silakan lanjutkan mengisi deskripsi spesifik.
+            </p>
+            <ul className="duplicate-hint-list">
+              {relatedActive.map((item) => (
+                <li key={item.id}>
+                  <div>
+                    <span>&ldquo;{item.deskripsi}&rdquo;</span>
+                    <small>
+                      Status: {item.status} · Pelapor: {item.namaPelapor}
+                    </small>
+                  </div>
+                  {isSudahMengikuti(item, user) ? (
+                    <span className="duplicate-already-tag">✓ Dipantau</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-follow-mini"
+                      disabled={followingId === item.id}
+                      onClick={() => handleFollow(item.id)}
+                    >
+                      {followingId === item.id ? "..." : "Ikut Pantau"}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="field">
           <label htmlFor="deskripsi">Deskripsi kerusakan</label>
           <textarea
@@ -288,8 +414,12 @@ export default function ReportForm({ onSubmit, onSubmitted }) {
         </div>
 
         <div className="report-form-actions">
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Mengirim Laporan..." : "Kirim Laporan"}
+          <button type="submit" disabled={submitting || Boolean(exactMatch)}>
+            {submitting
+              ? "Mengirim Laporan..."
+              : exactMatch
+                ? "Laporan Serupa Sudah Ada"
+                : "Kirim Laporan"}
           </button>
         </div>
       </form>

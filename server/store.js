@@ -204,6 +204,7 @@ function normalizeReport(report) {
 
   return {
     fakultas: "Fakultas MIPA",
+    pengikut: [],
     ...report,
     timeline,
     verifikasiPelapor,

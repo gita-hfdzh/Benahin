@@ -224,6 +224,22 @@ export function ReportsProvider({ children }) {
     setNotifications((prev) => prev.filter((n) => n.reportId !== id));
   };
 
+  const followReport = async (id) => {
+    const result = await apiJson(`/api/reports/${id}/follow`, {
+      method: "POST",
+      body: JSON.stringify({
+        username: userRef.current?.username || "",
+        name: userRef.current?.name || "",
+      }),
+    });
+    if (result?.report) {
+      setReports((prev) =>
+        prev.map((r) => (r.id === result.report.id ? result.report : r))
+      );
+    }
+    return result;
+  };
+
   const markNotificationRead = async (id) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, dibaca: true } : n))
@@ -263,6 +279,7 @@ export function ReportsProvider({ children }) {
         addReport,
         updateStatus,
         verifyRepair,
+        followReport,
         deleteReport,
         markNotificationRead,
         markAllNotificationsRead,

@@ -160,3 +160,135 @@
     width: 100%;
   }
 }
+
+
+/* Duplicate Detection & Follow Boxes */
+.duplicate-alert-box {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.duplicate-alert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.duplicate-alert-header strong {
+  color: #92400e;
+  font-size: 13.5px;
+}
+
+.duplicate-alert-desc {
+  margin: 0;
+  color: #1e293b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.duplicate-alert-meta {
+  color: #78350f;
+  font-size: 12px;
+}
+
+.duplicate-alert-actions {
+  margin-top: 2px;
+}
+
+.btn-follow-report {
+  padding: 8px 14px !important;
+  background: #b45309 !important;
+  color: #fff !important;
+  border: none;
+  border-radius: 8px;
+  font-size: 12.5px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-follow-report:hover:not(:disabled) {
+  background: #92400e !important;
+}
+
+.duplicate-already-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.duplicate-hint-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.duplicate-hint-box strong {
+  color: #1e40af;
+  font-size: 13px;
+}
+
+.duplicate-hint-box p {
+  margin: 0;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.duplicate-hint-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.duplicate-hint-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #dbeafe;
+}
+
+.duplicate-hint-list li span {
+  display: block;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.duplicate-hint-list li small {
+  color: #64748b;
+  font-size: 11.5px;
+}
+
+.btn-follow-mini {
+  flex-shrink: 0;
+  padding: 6px 10px !important;
+  background: #2563eb !important;
+  color: #fff !important;
+  font-size: 11.5px !important;
+  border-radius: 6px;
+}
+
+.btn-follow-mini:hover:not(:disabled) {
+  background: #1d4ed8 !important;
+}
