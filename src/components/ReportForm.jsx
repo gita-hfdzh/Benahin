@@ -108,11 +108,21 @@ export default function ReportForm({ onSubmit, onSubmitted }) {
   };
 
   const handleFoto = (e) => {
-    const file = e.target.files[0];
-    if (!file) return setFoto(null);
+    const file = e.target.files?.[0];
+    if (!file) {
+      setFoto(null);
+      return;
+    }
+    setFeedback(null);
     const reader = new FileReader();
     reader.onloadend = () => setFoto(reader.result);
     reader.readAsDataURL(file);
+  };
+
+  const handleHapusFoto = () => {
+    setFoto(null);
+    const fileInput = document.getElementById("foto");
+    if (fileInput) fileInput.value = "";
   };
 
   const barang = cariBarang(form.kategori, form.jenisBarang);
@@ -146,6 +156,13 @@ export default function ReportForm({ onSubmit, onSubmitted }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (exactMatch) return;
+    if (!foto) {
+      setFeedback({
+        type: "error",
+        text: "Foto bukti kerusakan wajib dilampirkan sebelum mengirim laporan.",
+      });
+      return;
+    }
     setSubmitting(true);
     setFeedback(null);
     try {
@@ -405,12 +422,32 @@ export default function ReportForm({ onSubmit, onSubmitted }) {
         </div>
 
         <div className="field">
-          <label htmlFor="foto">Foto bukti kerusakan (Sebelum Perbaikan)</label>
-          <input id="foto" type="file" accept="image/*" onChange={handleFoto} />
+          <label htmlFor="foto">
+            Foto bukti kerusakan (Sebelum Perbaikan)
+            <span className="required-mark">*</span>
+          </label>
+          <input
+            id="foto"
+            type="file"
+            accept="image/*"
+            onChange={handleFoto}
+            required
+          />
           <small className="field-hint">
-            Foto ini digunakan sebagai pembanding (Before) saat verifikasi hasil perbaikan.
+            Wajib dilampirkan sebagai bukti laporan dan pembanding (Before) saat verifikasi hasil perbaikan.
           </small>
-          {foto && <img src={foto} alt="Preview" />}
+          {foto && (
+            <div className="foto-preview-wrap">
+              <img src={foto} alt="Preview bukti kerusakan" />
+              <button
+                type="button"
+                className="btn-remove-foto"
+                onClick={handleHapusFoto}
+              >
+                Hapus Foto
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="report-form-actions">

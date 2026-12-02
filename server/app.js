@@ -96,12 +96,23 @@ export function createApp() {
     res.json(reports);
   });
 
-  // Buat laporan baru (dengan pencegahan laporan duplikat)
+  // Buat laporan baru (dengan pencegahan laporan duplikat & bukti wajib)
   app.post("/api/reports", async (req, res) => {
     const data = req.body || {};
-    if (!data.namaPelapor || !data.gedung || !data.ruangan || !data.deskripsi) {
+    if (
+      !String(data.namaPelapor || "").trim() ||
+      !data.gedung ||
+      !data.ruangan ||
+      !String(data.deskripsi || "").trim()
+    ) {
       return res.status(400).json({
         error: "Nama pelapor, gedung, ruangan, dan deskripsi wajib diisi.",
+      });
+    }
+
+    if (!String(data.foto || "").trim()) {
+      return res.status(400).json({
+        error: "Foto bukti kerusakan wajib dilampirkan saat melapor.",
       });
     }
 

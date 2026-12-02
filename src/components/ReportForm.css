@@ -292,3 +292,28 @@
 .btn-follow-mini:hover:not(:disabled) {
   background: #1d4ed8 !important;
 }
+
+.required-mark {
+  color: #dc2626;
+  margin-left: 2px;
+}
+
+.foto-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-remove-foto {
+  padding: 6px 12px !important;
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca !important;
+  font-size: 12px !important;
+}
+
+.btn-remove-foto:hover:not(:disabled) {
+  background: #fecaca !important;
+}
