@@ -184,6 +184,13 @@
   color: #475569;
 }
 
+.admin-filter-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
 .filter-chips {
   display: flex;
   align-items: center;
@@ -425,9 +432,18 @@
 /* Action Buttons */
 .action-cell {
   white-space: nowrap;
+}
+
+.action-buttons {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.location-faculty {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .btn-update-status {
@@ -837,4 +853,50 @@
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+.admin-notes-ok {
+  display: block;
+  margin-top: 4px;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-notes-warn {
+  display: block;
+  margin-top: 4px;
+  color: #b91c1c;
+  font-size: 11px;
+}
+
+.btn-detail-table {
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #173b70;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-detail-table:hover {
+  background: #f1f5f9;
+}
+
+.admin-inline-detail-row > td {
+  background: #f8fafc;
+  padding: 0 18px 18px;
+}
+
+.modal-error-banner {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 600;
 }
