@@ -128,9 +128,11 @@ export function kotakRuangan(indexRuang, totalRuang = 8) {
   const lebar = (DENAH_W - margin * 2) / kolom;
   const tinggi = 130;
   const baris = indexRuang < kolom ? 0 : 1;
-  const idx = indexRuang % kolom;
+  // Baris atas disusun kanan-ke-kiri (mis. E.2.4 E.2.3 E.2.2 E.2.1), baris bawah kiri-ke-kanan (E.2.5..E.2.8)
+  const posDalamBaris = indexRuang % kolom;
+  const col = baris === 0 ? kolom - 1 - posDalamBaris : posDalamBaris;
   return {
-    x: margin + idx * lebar,
+    x: margin + col * lebar,
     y: baris === 0 ? margin : DENAH_H - margin - tinggi,
     w: lebar,
     h: tinggi,

@@ -46,7 +46,7 @@ export const FAKULTAS_LOKASI = [
           {
             lantai: 3,
             label: "Lantai 3",
-            ruangan: ["D.3.1", "D.3.2", "Teater"],
+            ruangan: ["D.3.1", "Teater", "D.3.2"],
           },
         ],
       },
@@ -57,9 +57,9 @@ export const FAKULTAS_LOKASI = [
             lantai: 1,
             label: "Area Laboratorium",
             ruangan: [
+              "Lab Sistem Komputer dan Jaringan",
               "Lab Sistem Informasi dan Database",
               "Lab GIS",
-              "Lab Sistem Komputer dan Jaringan",
             ],
           },
         ],
